@@ -1,0 +1,114 @@
+Quick configurations to get the devices talking to backup files
+
+FTP Server: 
+python3 -m pyftpdlib --directory /Users/allansalazar/Documents/FDU_Courses/Firewall/firewall_project/backups --write --port 21
+
+MacBook:
+192.168.0.5/24
+
+==============================================================================
+
+FOR SWITCH:
+enable
+config t
+interface Vlan99
+ ip address 192.168.0.100 255.255.255.0
+ no ip route-cache
+ no shutdown
+ exit
+int fa0/24
+ switchport access vlan 99
+ switchport trunk allowed vlan 10,99
+ switchport mode access
+ no shut
+
+
+
+
+BACKUP -> MAC
+
+copy running-config ftp:
+Source filename [running-config]?  ← ENTER
+Address or name of remote host []?  ← 192.168.0.5
+Destination filename [running-config]? ← switch.cfg
+
+
+
+RESTORE -> SWITCH
+
+copy ftp: running-config
+192.168.0.5
+switch.cfg
+<ENTER>
+copy running-config startup-config
+
+
+==============================================================================
+
+MacBook
+192.168.0.5/24
+    │
+ Ethernet cable
+    │
+Router Fa0/0
+192.168.0.254/24
+
+
+FOR ROUTER:
+enable
+configure terminal
+interface fa0/0
+ ip address 192.168.0.254 255.255.255.0
+ no shutdown
+end
+
+
+
+
+BACKUP -> MAC
+
+copy running-config ftp:
+Source filename [running-config]?   ← <ENTER>
+Address or name of remote host []?  ← 192.168.0.5
+Destination filename [running-config]? ← router.cfg
+
+
+RESTORE -> RUNNING CONFIG
+
+copy ftp: running-config
+Address or name of remote host []?  ← 192.168.0.5
+Source filename []?  ← router.cfg
+Destination filename [running-config]?  ← <ENTER>
+copy running-config startup-config
+
+
+
+==============================================================================
+
+FOR FIREWALL:
+configure terminal
+
+interface Ethernet0/0
+ nameif inside
+ security-level 100
+ ip address 192.168.0.254 255.255.255.0
+ no shutdown
+end
+
+
+
+BACKUP -> MAC
+
+copy running-config ftp:
+Address or name of remote host []?   ← 192.168.0.5
+Source filename []?   ← ENTER
+Destination filename [running-config]?  ← firewall.cfg
+
+
+RESTORE FTP -> STARTUP CONFIG
+
+copy ftp: run
+192.168.0.5
+LAB1-FIREWALL-2026-09-10.cfg
+<ENTER>
+reload

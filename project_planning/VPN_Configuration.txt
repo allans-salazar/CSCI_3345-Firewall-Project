@@ -1,0 +1,57 @@
+! 1. Define what traffic should go through VPN
+access-list VPN_TRAFFIC extended permit ip 192.168.10.0 255.255.255.0 100.110.220.0 255.255.255.0
+
+! 2. Configure IKE / Phase 1
+crypto isakmp policy 10
+ authentication pre-share
+ encryption aes
+ hash sha
+ group 2
+ lifetime 86400
+
+! 3. Create the IPsec encryption settings
+crypto ipsec transform-set VPN_SET esp-aes esp-sha-hmac
+
+! 4. Create crypto map
+crypto map VPN_MAP 10 match address VPN_TRAFFIC
+crypto map VPN_MAP 10 set peer <FIREWALL-2-WAN-IP>
+crypto map VPN_MAP 10 set transform-set VPN_SET
+
+! 5. Apply VPN configuration to outside interface
+crypto map VPN_MAP interface outside
+
+! 6. Enable IKE on outside
+crypto isakmp enable outside
+
+! 7. Pre-shared password between the firewalls
+tunnel-group <FIREWALL-2-WAN-IP> type ipsec-l2l
+tunnel-group <FIREWALL-2-WAN-IP> ipsec-attributes
+ pre-shared-key YOUR_SECRET_KEY
+
+
+^^
+Firewall #2 gets a mirrored config- 100.110.220.0/24 ↔ 192.168.10.0/24
+
+
+
+Overview: 
+
+VPN Traffic
+     ↓
+192.168.10.0/24 ↔ 100.110.220.0/24
+
+Authentication
+     ↓
+Pre-Shared Key
+
+Encryption
+     ↓
+AES / IPsec
+
+Other side
+     ↓
+Firewall #2's WAN IP
+
+Interface
+     ↓
+Outside
