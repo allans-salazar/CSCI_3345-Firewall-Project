@@ -1,0 +1,7 @@
+.DS_Store
+*.pcap
+*.pcapng
+*.bin
+*.pem
+*.key
+.env

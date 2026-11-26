@@ -1,0 +1,53 @@
+GROUP PROJECT 2 — IDS IMPLEMENTATION: SCREENSHOT ARCHIVE
+CSCI 3345.21 / 6873.81 — Salazar, Hoppe, Flores — Fall 2026
+
+Files are named NN_MM-DD_HHMM_hash and sort in CHRONOLOGICAL order,
+so flipping through them replays the build and testing in sequence.
+
+------------------------------------------------------------------
+PHASE A — SIEM bring-up & sensor plumbing   (Oct 26, 14:32–16:00)
+------------------------------------------------------------------
+  Elasticsearch / Kibana / Filebeat install and first login.
+  Kibana "server not ready" troubleshooting (baked-in IP fix).
+  Refreshed network topology (Visio).
+  SPAN session troubleshooting on the Catalyst 2950:
+    - show monitor session (source on trunk Fa0/23 -> corrected)
+    - show mac address-table / show interfaces status
+    - Fa0/10 packet-output counters proving the mirror works
+    - capture-NIC test: SZNX adapter fails promiscuous capture,
+      TP-Link UE300 (RTL8153) succeeds.
+
+------------------------------------------------------------------
+PHASE B — Sensor service & health   (Oct 27, 17:42–19:00)
+------------------------------------------------------------------
+  Snort 3 run as a systemd service; USB-NIC appears-after-boot race.
+  lab-check script output (all services green; PROMISC set).
+  Kibana data view (filebeat-*) and first dashboard panels.
+
+------------------------------------------------------------------
+PHASE C — HIDS agents & host attacks   (Oct 27, 19:00–20:00)
+------------------------------------------------------------------
+  OSSEC agents registered and Active (Host1, Host2, Mail).
+  ASA DMZ_IN rule for agent traffic (UDP 1514).
+  Brute force (hydra/SMB) against Host1 & Host2 -> weak password found.
+  Remote file modification over SMB + the altered important_file.txt.
+  OSSEC-by-agent dashboard (scoped to the three monitored hosts).
+
+------------------------------------------------------------------
+PHASE D — Network attacks & final detection evidence (Oct 27, 20:00–20:35)
+------------------------------------------------------------------
+  Phishing e-mail via swaks -> delivered to Host1 inbox (Thunderbird).
+  Windows Firewall ICMP-scope fix (cross-subnet reachability).
+  nmap -sS reconnaissance -> Snort rule 1:1000002 (LAB SSH) +
+     community portscan/SNMP rules fire (src 192.168.10.66).
+  swaks phishing -> Snort rule 1:1000003 (LAB SMTP, RCPT TO) fires
+     on the reassembled TCP stream (pkt_gen: stream_tcp).
+  Final three-screen lab photo.
+
+KEY EVIDENCE for the report body (most legible single shots):
+  nmap recon detection ....... the 20:30 pair (nmap output + Snort stream)
+  phishing SMTP detection .... the 20:33 sensor grep (rule 1:1000003)
+  OSSEC agents Active ........ the ~19:53 agent_control -l
+  lab-check all green ........ the 18:40 shot
+  Kibana dashboard ........... the 20:25 shot (Host1/Host2/Mail pie)
+  file modification .......... the 19:54 Notepad + smbclient pair

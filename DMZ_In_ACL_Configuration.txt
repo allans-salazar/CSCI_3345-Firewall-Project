@@ -1,0 +1,20 @@
+Access-list = the rules
+
+Access-group = attaches those rules to an interface and direction
+
+ACL_IN
+│
+├── permit ICMP
+├── permit TCP → SMTP (25)
+└── permit TCP → POP3 (110)
+
+DMZ_IN
+│
+└── permit ICMP
+
+
+asa# access-group DMZ_IN in interface dmz
+Means: Apply the ACL named DMZ_IN to traffic coming IN to the dmz interface.
+
+
+the word "in" means: Check traffic as it ENTERS the ASA through the DMZ interface.
